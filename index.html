@@ -1,175 +1,78 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Mouse Clicker!" />
-<link id="apple-icon" rel="apple-touch-icon" href="" />
-<title>Mouse Clicker!</title>
-<style>
-:root{--card-bg:rgba(15,23,42,0.85);--card-border:rgba(255,255,255,0.16);--accent:#fbbf24;--accent-2:#38bdf8;--text:#f8fafc;--muted:#cbd5e1}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{margin:0;padding:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--text);background:#0f172a;overflow-x:hidden;touch-action:manipulation}
-#scene{position:fixed;inset:0;z-index:0;overflow:hidden;transition:background .8s ease}
-#scene.world-1{background:linear-gradient(180deg,#38bdf8 0%,#7dd3fc 42%,#86efac 68%,#15803d 100%)}
-#scene.world-2{background:radial-gradient(circle at 75% 20%,#1e1b4b 0%,#090d16 65%,#020617 100%)}
-.w1-layer{position:absolute;inset:0;transition:opacity .6s ease;pointer-events:none}
-.world-2 .w1-layer{opacity:0}
-.sun{position:absolute;top:8%;right:12%;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle,#fef08a 20%,#facc15 70%,rgba(250,204,21,0) 100%);box-shadow:0 0 45px #fde047}
-.mountain-back{position:absolute;bottom:26%;left:-4%;width:0;height:0;border-left:150px solid transparent;border-right:170px solid transparent;border-bottom:260px solid #475569}
-.mountain-back::after{content:"";position:absolute;top:0;left:-46px;border-left:46px solid transparent;border-right:52px solid transparent;border-bottom:80px solid #f1f5f9}
-.mountain-front{position:absolute;bottom:24%;left:10%;width:0;height:0;border-left:130px solid transparent;border-right:145px solid transparent;border-bottom:215px solid #334155}
-.mountain-front::after{content:"";position:absolute;top:0;left:-39px;border-left:39px solid transparent;border-right:44px solid transparent;border-bottom:66px solid #fff}
-#waterfall-stream{position:absolute;bottom:24%;left:calc(10% + 122px);width:22px;height:155px;border-radius:8px;background:linear-gradient(180deg,#e0f2fe,#38bdf8,#0284c7,#bae6fd);background-size:100% 200%;animation:cascade .8s linear infinite;box-shadow:0 0 18px rgba(56,189,248,.85);opacity:0;transition:opacity .6s ease}
-#waterfall-stream.active{opacity:1}
-#waterfall-mist{position:absolute;bottom:23%;left:calc(10% + 108px);width:50px;height:18px;border-radius:50%;background:rgba(240,249,255,.85);filter:blur(3px);opacity:0;transition:opacity .6s ease}
-#waterfall-mist.active{opacity:1}
-@keyframes cascade{0%{background-position:0 0}100%{background-position:0 200%}}
-.hills{position:absolute;bottom:0;left:-10%;right:-10%;height:30%;background:linear-gradient(180deg,#22c55e 0%,#14532d 100%);border-top-left-radius:50% 45px;border-top-right-radius:50% 45px}
-.trees{position:absolute;bottom:24%;left:0;right:0;display:flex;justify-content:space-around;font-size:34px;opacity:.9}
-.w2-layer{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;pointer-events:none}
-.world-2 .w2-layer{opacity:1}
-.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle 2.4s infinite ease-in-out alternate}
-@keyframes twinkle{0%{opacity:.25;transform:scale(.8)}100%{opacity:1;transform:scale(1.2)}}
-.shooting-star{position:absolute;width:90px;height:2px;background:linear-gradient(90deg,#fff,transparent);transform:rotate(-35deg);animation:shoot 4.5s infinite linear;opacity:0}
-@keyframes shoot{0%{transform:translate(110vw,-10vh) rotate(-35deg);opacity:0}10%{opacity:1}30%{transform:translate(-20vw,65vh) rotate(-35deg);opacity:0}100%{opacity:0}}
-.planet-mars{position:absolute;top:14%;left:10%;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fb923c,#c2410c 65%,#7c2d12 100%);box-shadow:0 0 24px rgba(234,88,12,.5);animation:floatPlanet 6s ease-in-out infinite alternate}
-.planet-saturn{position:absolute;top:18%;right:10%;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fde68a,#d97706 70%,#78350f 100%);box-shadow:0 0 28px rgba(251,191,36,.45);animation:floatPlanet 7.5s ease-in-out infinite alternate-reverse}
-.planet-saturn::after{content:"";position:absolute;top:50%;left:50%;width:124px;height:28px;margin-left:-62px;margin-top:-14px;border:6px solid rgba(253,230,138,.75);border-radius:50%;transform:rotate(-22deg)}
-@keyframes floatPlanet{0%{transform:translateY(0)}100%{transform:translateY(-14px)}}
-#app{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:14px 14px 56px;transition:max-width .3s ease}
-#app.theater{max-width:1120px}
-.topbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;background:var(--card-bg);border:1px solid var(--card-border);backdrop-filter:blur(10px);border-radius:16px;padding:10px 14px;margin-bottom:12px}
-.title-wrap h1{margin:0;font-size:1.05rem}
-.title-wrap small{color:var(--muted);font-size:.78rem}
-.top-actions{display:flex;gap:6px;flex-wrap:wrap}
-button.pill{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:600;cursor:pointer;touch-action:manipulation}
-button.pill:active{transform:scale(.95)}
-button.pill.active{background:var(--accent);color:#0f172a;border-color:var(--accent)}
-button.pill.locked{opacity:.55}
-.stage-card{background:var(--card-bg);border:1px solid var(--card-border);backdrop-filter:blur(10px);border-radius:20px;padding:16px;text-align:center;margin-bottom:12px}
-.currency-label{font-size:.85rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
-.currency-value{font-size:2.1rem;font-weight:800;margin:2px 0;color:var(--accent)}
-.world-2 .currency-value{color:var(--accent-2)}
-.rate-row{font-size:.85rem;color:var(--muted);margin-bottom:14px}
-#mouse-btn{touch-action:manipulation;width:146px;height:146px;border-radius:50%;border:4px solid rgba(255,255,255,.35);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.22),rgba(15,23,42,.75));box-shadow:0 12px 30px rgba(0,0,0,.45);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:#fff}
-#mouse-btn:active{transform:scale(.91)}
-#mouse-emoji{font-size:62px;line-height:1;pointer-events:none}
-#mouse-skin-tag{margin-top:6px;font-size:.72rem;font-weight:700;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:999px;pointer-events:none}
-.click-upgrade-bar{margin-top:14px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-.action-btn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:12px;padding:10px 14px;font-weight:700;font-size:.86rem;cursor:pointer;touch-action:manipulation}
-.action-btn:disabled{opacity:.45;cursor:not-allowed}
-.rebirth-btn{background:linear-gradient(135deg,#ec4899,#8b5cf6)}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.tab-btn{background:var(--card-bg);color:var(--muted);border:1px solid var(--card-border);border-radius:12px;padding:10px 6px;font-weight:700;font-size:.85rem;cursor:pointer;touch-action:manipulation}
-.tab-btn.active{background:rgba(255,255,255,.2);color:#fff;border-color:#fff}
-.panel{background:var(--card-bg);border:1px solid var(--card-border);backdrop-filter:blur(10px);border-radius:18px;padding:12px}
-.item-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border-radius:12px;background:rgba(255,255,255,.06);margin-bottom:8px}
-.item-row:last-child{margin-bottom:0}
-.item-info{display:flex;align-items:center;gap:10px;text-align:left}
-.item-icon{font-size:28px;width:38px;text-align:center}
-.item-name{font-weight:700;font-size:.95rem}
-.item-sub{font-size:.78rem;color:var(--muted)}
-.buy-btn{background:#10b981;color:#052e16;border:none;border-radius:10px;padding:8px 12px;font-weight:800;font-size:.82rem;cursor:pointer;min-width:96px;touch-action:manipulation}
-.buy-btn:disabled{background:rgba(255,255,255,.12);color:var(--muted);cursor:not-allowed}
-.wardrobe-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px}
-.skin-card{background:rgba(255,255,255,.07);border:2px solid transparent;border-radius:12px;padding:10px;text-align:center;cursor:pointer;touch-action:manipulation}
-.skin-card.equipped{border-color:var(--accent);background:rgba(251,191,36,.16)}
-.skin-card.locked{opacity:.42;cursor:not-allowed}
-.float-txt{position:fixed;pointer-events:none;font-weight:800;color:#fef08a;text-shadow:0 2px 6px rgba(0,0,0,.7);z-index:99;animation:floatUp .85s ease-out forwards}
-@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-55px) scale(1.15)}}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(90px);background:#fbbf24;color:#0f172a;font-weight:800;padding:10px 18px;border-radius:999px;box-shadow:0 10px 25px rgba(0,0,0,.5);z-index:100;transition:transform .35s ease;font-size:.88rem;white-space:nowrap}
-#toast.show{transform:translateX(-50%) translateY(0)}
-</style>
-</head>
-<body>
-<div id="scene" class="world-1">
-  <div class="w1-layer">
-    <div class="sun"></div>
-    <div class="mountain-back"></div>
-    <div class="mountain-front"></div>
-    <div id="waterfall-stream"></div>
-    <div id="waterfall-mist"></div>
-    <div class="trees"><span>🌲</span><span>🌳</span><span>🌲</span><span>🌳</span><span>🌲</span></div>
-    <div class="hills"></div>
-  </div>
-  <div class="w2-layer" id="space-layer">
-    <div class="planet-mars"></div>
-    <div class="planet-saturn"></div>
-    <div class="shooting-star" style="top:12%;animation-delay:0s"></div>
-    <div class="shooting-star" style="top:38%;animation-delay:2.2s"></div>
-  </div>
-</div>
-<div id="app">
-  <div class="topbar">
-    <div class="title-wrap"><h1>🐭 Mouse Clicker!</h1><small id="rebirth-badge">Rebirths: 0 / 1 (1x Boost)</small></div>
-    <div class="top-actions">
-      <button type="button" class="pill active" id="btn-w1" onclick="switchWorld(1)">🌲 World 1</button>
-      <button type="button" class="pill locked" id="btn-w2" onclick="switchWorld(2)">🪐 World 2 (50M)</button>
-      <button type="button" class="pill" id="btn-theater" onclick="toggleTheater()">⛶ Expand</button>
-      <button type="button" class="pill" id="btn-sound" onclick="toggleSound()">🔊 Sound</button>
-      <button type="button" class="pill" onclick="hardReset()">↺ Reset</button>
-    </div>
-  </div>
-  <div class="stage-card">
-    <div class="currency-label" id="currency-name">Coins</div>
-    <div class="currency-value" id="currency-val">0</div>
-    <div class="rate-row"><span id="cps-val">0</span>/sec &bull; Click Power: <strong id="cpc-val">1</strong></div>
-    <button type="button" id="mouse-btn" onpointerdown="handleMouseClick(event)">
-      <div id="mouse-emoji">🐭</div>
-      <div id="mouse-skin-tag">Classic Mouse</div>
-    </button>
-    <div class="click-upgrade-bar">
-      <button type="button" class="action-btn" id="btn-click-upg" onclick="buyClickUpgrade()">Upgrade Click (Lv.1) — Cost: 15</button>
-      <button type="button" class="action-btn rebirth-btn" id="btn-rebirth" onclick="triggerRebirth()" style="display:none">✨ Rebirth (1 Max) — 3x Permanent Boost</button>
-    </div>
-  </div>
-  <div class="tabs">
-    <button type="button" class="tab-btn active" id="tab-shop" onclick="setTab('shop')">🛒 Upgrades</button>
-    <button type="button" class="tab-btn" id="tab-wardrobe" onclick="setTab('wardrobe')">🎨 Mice (<span id="skin-count">1</span>)</button>
-    <button type="button" class="tab-btn" id="tab-ach" onclick="setTab('ach')">🏆 Achievements (<span id="ach-count">0</span>/10)</button>
-  </div>
-  <div class="panel" id="panel-content"></div>
-</div>
-<div id="toast">🏆 Achievement Unlocked!</div>
 <script>
-(function makeIcon(){try{var c=document.createElement("canvas");c.width=180;c.height=180;var x=c.getContext("2d");var g=x.createLinearGradient(0,0,0,180);g.addColorStop(0,"#5eead4");g.addColorStop(1,"#38bdf8");x.fillStyle=g;x.fillRect(0,0,180,180);x.fillStyle="#334155";x.beginPath();x.moveTo(0,115);x.lineTo(32,52);x.lineTo(66,115);x.fill();x.fillStyle="#fff";x.beginPath();x.moveTo(32,52);x.lineTo(20,76);x.lineTo(44,76);x.fill();x.fillStyle="#1e293b";x.beginPath();x.moveTo(36,115);x.lineTo(62,70);x.lineTo(88,115);x.fill();x.fillStyle="#fff";x.beginPath();x.moveTo(62,70);x.lineTo(52,88);x.lineTo(72,88);x.fill();x.fillStyle="#16a34a";x.beginPath();x.ellipse(90,145,120,52,0,0,Math.PI*2);x.fill();x.font="86px serif";x.textAlign="center";x.textBaseline="middle";x.fillText("🐭",94,86);x.font="900 18px sans-serif";x.fillStyle="#fff";x.fillText("MOUSE CLICKER",90,152);document.getElementById("apple-icon").href=c.toDataURL("image/png")}catch(e){}})();
+(function(){try{var c=document.createElement("canvas");c.width=180;c.height=180;var x=c.getContext("2d");var g=x.createLinearGradient(0,0,0,180);g.addColorStop(0,"#5eead4");g.addColorStop(1,"#38bdf8");x.fillStyle=g;x.fillRect(0,0,180,180);x.fillStyle="#334155";x.beginPath();x.moveTo(0,115);x.lineTo(32,52);x.lineTo(66,115);x.fill();x.fillStyle="#fff";x.beginPath();x.moveTo(32,52);x.lineTo(20,76);x.lineTo(44,76);x.fill();x.fillStyle="#1e293b";x.beginPath();x.moveTo(36,115);x.lineTo(62,70);x.lineTo(88,115);x.fill();x.fillStyle="#fff";x.beginPath();x.moveTo(62,70);x.lineTo(52,88);x.lineTo(72,88);x.fill();x.fillStyle="#16a34a";x.beginPath();x.ellipse(90,145,120,52,0,0,Math.PI*2);x.fill();x.font="86px serif";x.textAlign="center";x.textBaseline="middle";x.fillText("🐭",94,86);x.font="900 18px sans-serif";x.fillStyle="#fff";x.fillText("MOUSE CLICKER",90,152);document.getElementById("apple-icon").href=c.toDataURL("image/png")}catch(e){}})();
+
 var soundOn=true,audioCtx=null;
 function playTone(f,t,d,v){if(!soundOn)return;v=v||.08;try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=t;o.frequency.setValueAtTime(f,audioCtx.currentTime);g.gain.setValueAtTime(v,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
-var sfx={click:function(){playTone(550,"triangle",.07,.07)},buy:function(){playTone(440,"sine",.08)},ach:function(){playTone(784,"triangle",.2,.1)},world:function(){playTone(600,"sine",.18)}};
-var CLICK_EVOLUTIONS=[{id:"evo_1",minLv:1,name:"Classic Mouse",emoji:"🐭"},{id:"evo_5",minLv:5,name:"Field Mouse",emoji:"🐁"},{id:"evo_12",minLv:12,name:"Cyber Mouse",emoji:"🖱️"},{id:"evo_25",minLv:25,name:"Royal Mouse",emoji:"👑"},{id:"evo_40",minLv:40,name:"Cosmic Mouse",emoji:"🚀"}];
-var DEFAULT_STATE={world:1,w2Unlocked:false,rebirths:0,coins:0,spaceCoins:0,lifetimeCoins:0,totalUpgrades:0,clickLevel:1,clickCost:15,equippedSkin:"evo_1",w1:[{id:"pig",name:"Pig",icon:"🐷",count:0,cost:25,income:2},{id:"cow",name:"Cow",icon:"🐮",count:0,cost:220,income:16},{id:"goat",name:"Screaming Goat",icon:"🐐",count:0,cost:2400,income:110},{id:"windmill",name:"Windmill",icon:"🌬️",count:0,cost:14500,income:480},{id:"waterfall",name:"Waterfall",icon:"🌊",count:0,cost:55500,income:1200,randomStep:true}],w2:[{id:"satellite",name:"Satellite",icon:"🛰️",count:0,cost:500,income:15},{id:"spaceship",name:"Spaceship",icon:"🚀",count:0,cost:4000,income:120},{id:"asteroid",name:"Asteroid",icon:"☄️",count:0,cost:25000,income:750},{id:"moons",name:"Moons",icon:"🌕",count:0,cost:150000,income:4200},{id:"rings",name:"Rings",icon:"🪐",count:0,cost:1200000,income:20000}],achievements:{}};
-var ACHIEVEMENTS=[{id:"first_hundred",name:"First Hundred",desc:"Reach 100 Coins",skinName:"Bronze Mouse",emoji:"🥉",check:function(s){return s.lifetimeCoins>=100}},{id:"first_upgrade",name:"First Upgrade",desc:"Buy your first upgrade",skinName:"Builder Mouse",emoji:"🛠️",check:function(s){return s.totalUpgrades>=1}},{id:"first_thousand",name:"First Thousand",desc:"Reach 1,000 Coins",skinName:"Silver Mouse",emoji:"🥈",check:function(s){return s.lifetimeCoins>=1e3}},{id:"waterfall_mayhem",name:"Waterfall Mayhem",desc:"Own 15 Waterfalls",skinName:"Aqua Mouse",emoji:"🐬",check:function(s){return s.w1.find(function(u){return u.id==="waterfall"}).count>=15}},{id:"dont_stop",name:"Dont stop upgrading",desc:"Upgrade 50 times",skinName:"Mecha Mouse",emoji:"🤖",check:function(s){return s.totalUpgrades>=50}},{id:"first_million",name:"First Million",desc:"Reach 1,000,000 Coins",skinName:"Golden Mouse",emoji:"🥇",check:function(s){return s.lifetimeCoins>=1e6}},{id:"spinny_groups",name:"Spinny Groups",desc:"Own 5 Rings in World 2",skinName:"Saturn Mouse",emoji:"🪐",check:function(s){return s.w2.find(function(u){return u.id==="rings"}).count>=5}},{id:"first_billion",name:"First Billion",desc:"Reach 1,000,000,000 Coins",skinName:"Diamond Mouse",emoji:"💎",check:function(s){return s.lifetimeCoins>=1e9}},{id:"first_trillion",name:"First Trillion",desc:"Reach 1,000,000,000,000 Coins",skinName:"Galaxy Mouse",emoji:"🌌",check:function(s){return s.lifetimeCoins>=1e12}},{id:"game_complete",name:"Game Complete",desc:"Unlock all other achievements & Rebirth",skinName:"Supreme Mouse",emoji:"🐉",check:function(s){return s.rebirths>=1&&Object.keys(s.achievements).length>=9}}];
+var sfx={click:function(){playTone(550,"triangle",.07,.07)},buy:function(){playTone(440,"sine",.08);setTimeout(function(){playTone(660,"sine",.12)},60)},ach:function(){playTone(784,"triangle",.2,.1)},world:function(){playTone(600,"sine",.18)}};
+
+var CLICK_EVOLUTIONS=new Array(
+  {id:"evo_1",minLv:1,name:"Classic Mouse",emoji:"🐭"},
+  {id:"evo_5",minLv:5,name:"Field Mouse",emoji:"🐁"},
+  {id:"evo_12",minLv:12,name:"Cyber Mouse",emoji:"🖱️"},
+  {id:"evo_25",minLv:25,name:"Royal Mouse",emoji:"👑"},
+  {id:"evo_40",minLv:40,name:"Cosmic Mouse",emoji:"🚀"}
+);
+
+function makeDefault(){
+  return {
+    world:1,w2Unlocked:false,rebirths:0,coins:0,spaceCoins:0,lifetimeCoins:0,
+    totalUpgrades:0,clickLevel:1,clickCost:15,equippedSkin:"evo_1",
+    w1:new Array(
+      {id:"pig",name:"Pig",icon:"🐷",count:0,cost:25,income:2},
+      {id:"cow",name:"Cow",icon:"🐮",count:0,cost:220,income:16},
+      {id:"goat",name:"Screaming Goat",icon:"🐐",count:0,cost:2400,income:110},
+      {id:"windmill",name:"Windmill",icon:"🌬️",count:0,cost:14500,income:480},
+      {id:"waterfall",name:"Waterfall",icon:"🌊",count:0,cost:55500,income:1200,randomStep:true}
+    ),
+    w2:new Array(
+      {id:"satellite",name:"Satellite",icon:"🛰️",count:0,cost:500,income:15},
+      {id:"spaceship",name:"Spaceship",icon:"🚀",count:0,cost:4000,income:120},
+      {id:"asteroid",name:"Asteroid",icon:"☄️",count:0,cost:25000,income:750},
+      {id:"moons",name:"Moons",icon:"🌕",count:0,cost:150000,income:4200},
+      {id:"rings",name:"Rings",icon:"🪐",count:0,cost:1200000,income:20000}
+    ),
+    achievements:{}
+  };
+}
+
+var ACHIEVEMENTS=new Array(
+  {id:"first_hundred",name:"First Hundred",desc:"Reach 100 Coins",skinName:"Bronze Mouse",emoji:"🥉",check:function(s){return s.lifetimeCoins>=100}},
+  {id:"first_upgrade",name:"First Upgrade",desc:"Buy your first upgrade",skinName:"Builder Mouse",emoji:"🛠️",check:function(s){return s.totalUpgrades>=1}},
+  {id:"first_thousand",name:"First Thousand",desc:"Reach 1,000 Coins",skinName:"Silver Mouse",emoji:"🥈",check:function(s){return s.lifetimeCoins>=1e3}},
+  {id:"waterfall_mayhem",name:"Waterfall Mayhem",desc:"Own 15 Waterfalls",skinName:"Aqua Mouse",emoji:"🐬",check:function(s){return s.w1.find(function(u){return u.id==="waterfall"}).count>=15}},
+  {id:"dont_stop",name:"Dont stop upgrading",desc:"Upgrade 50 times",skinName:"Mecha Mouse",emoji:"🤖",check:function(s){return s.totalUpgrades>=50}},
+  {id:"first_million",name:"First Million",desc:"Reach 1,000,000 Coins",skinName:"Golden Mouse",emoji:"🥇",check:function(s){return s.lifetimeCoins>=1e6}},
+  {id:"spinny_groups",name:"Spinny Groups",desc:"Own 5 Rings in World 2",skinName:"Saturn Mouse",emoji:"🪐",check:function(s){return s.w2.find(function(u){return u.id==="rings"}).count>=5}},
+  {id:"first_billion",name:"First Billion",desc:"Reach 1,000,000,000 Coins",skinName:"Diamond Mouse",emoji:"💎",check:function(s){return s.lifetimeCoins>=1e9}},
+  {id:"first_trillion",name:"First Trillion",desc:"Reach 1,000,000,000,000 Coins",skinName:"Galaxy Mouse",emoji:"🌌",check:function(s){return s.lifetimeCoins>=1e12}},
+  {id:"game_complete",name:"Game Complete",desc:"Unlock all other achievements & Rebirth",skinName:"Supreme Mouse",emoji:"🐉",check:function(s){return s.rebirths>=1&&Object.keys(s.achievements).length>=9}}
+);
+
 var state=loadState(),currentTab="shop";
-function loadState(){try{var r=localStorage.getItem("mouse_tycoon_save_v1");return r?Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)),JSON.parse(r)):JSON.parse(JSON.stringify(DEFAULT_STATE))}catch(e){return JSON.parse(JSON.stringify(DEFAULT_STATE))}}
+function loadState(){try{var r=localStorage.getItem("mouse_tycoon_save_v1");return r?Object.assign(makeDefault(),JSON.parse(r)):makeDefault()}catch(e){return makeDefault()}}
 function saveState(){try{localStorage.setItem("mouse_tycoon_save_v1",JSON.stringify(state))}catch(e){}}
-function fmt(n){if(n<1e3)return Math.floor(n).toLocaleString();var u=["K","M","B","T","Qa","Qi"],i=-1,v=n;while(v>=1e3&&i<u.length-1){v/=1e3;i++}return v.toFixed(v>=100?1:2).replace(/\.00$/,"")+u[i]}
+function fmt(n){if(n<1e3)return Math.floor(n).toLocaleString();var u=new Array("K","M","B","T","Qa","Qi"),i=-1,v=n;while(v>=1e3&&i<u.length-1){v/=1e3;i++}return v.toFixed(v>=100?1:2).replace(/\.00$/,"")+u.at(i)}
 function getMultiplier(){return state.rebirths>0?3:1}
 function getClickPower(){return Math.max(1,Math.floor(Math.pow(1.45,state.clickLevel-1)*(state.world===2?25:1)*getMultiplier()))}
 function getCPS(w){w=w||state.world;return(w===1?state.w1:state.w2).reduce(function(s,u){return s+u.count*u.income},0)*getMultiplier()}
-function getAllSkins(){var s=[];CLICK_EVOLUTIONS.forEach(function(e){s.push({id:e.id,name:e.name,emoji:e.emoji,unlocked:state.clickLevel>=e.minLv,req:"Click Lv."+e.minLv})});ACHIEVEMENTS.forEach(function(a){s.push({id:a.id,name:a.skinName,emoji:a.emoji,unlocked:!!state.achievements[a.id],req:a.name})});return s}
-function handleMouseClick(e){if(e)e.preventDefault();var g=getClickPower();if(state.world===1){state.coins+=g;state.lifetimeCoins+=g}else{state.spaceCoins+=g}sfx.click();spawnFloatText(e&&e.clientX,e&&e.clientY,"+"+fmt(g));checkProgression();render()}
+function getAllSkins(){var s=new Array();CLICK_EVOLUTIONS.forEach(function(e){s.push({id:e.id,name:e.name,emoji:e.emoji,unlocked:state.clickLevel>=e.minLv,req:"Click Lv."+e.minLv})});ACHIEVEMENTS.forEach(function(a){s.push({id:a.id,name:a.skinName,emoji:a.emoji,unlocked:!!state.achievements.hasOwnProperty(a.id)&&state.achievements[a.id],req:a.name})});return s}
+function handleMouseClick(e){if(e&&e.preventDefault)e.preventDefault();var g=getClickPower();if(state.world===1){state.coins+=g;state.lifetimeCoins+=g}else{state.spaceCoins+=g}sfx.click();spawnFloatText(e&&e.clientX,e&&e.clientY,"+"+fmt(g));checkProgression();render()}
 function spawnFloatText(x,y,t){var el=document.createElement("div");el.className="float-txt";el.textContent=t;el.style.left=(x||window.innerWidth/2)-20+"px";el.style.top=(y||240)-20+"px";document.body.appendChild(el);setTimeout(function(){el.remove()},850)}
 function buyClickUpgrade(){var b=state.world===1?state.coins:state.spaceCoins;if(b<state.clickCost)return;if(state.world===1)state.coins-=state.clickCost;else state.spaceCoins-=state.clickCost;var p=CLICK_EVOLUTIONS.filter(function(e){return state.clickLevel>=e.minLv}).pop();state.clickLevel++;state.totalUpgrades++;state.clickCost=Math.floor(state.clickCost*1.55);var n=CLICK_EVOLUTIONS.filter(function(e){return state.clickLevel>=e.minLv}).pop();if(n&&(!p||n.id!==p.id)){state.equippedSkin=n.id;showToast("🐭 Evolved into "+n.name+"!")}sfx.buy();checkProgression();render()}
-function buyProducer(i){var l=state.world===1?state.w1:state.w2,it=l[i],b=state.world===1?state.coins:state.spaceCoins;if(b<it.cost)return;if(state.world===1)state.coins-=it.cost;else state.spaceCoins-=it.cost;it.count++;state.totalUpgrades++;it.cost=it.randomStep?it.cost+Math.floor(Math.random()*1001)+2000:Math.floor(it.cost*1.18);sfx.buy();checkProgression();render()}
+function buyProducer(i){var l=state.world===1?state.w1:state.w2,it=l.at(i),b=state.world===1?state.coins:state.spaceCoins;if(b<it.cost)return;if(state.world===1)state.coins-=it.cost;else state.spaceCoins-=it.cost;it.count++;state.totalUpgrades++;it.cost=it.randomStep?it.cost+Math.floor(Math.random()*1001)+2000:Math.floor(it.cost*1.18);sfx.buy();checkProgression();render()}
 function switchWorld(w){if(w===2&&!state.w2Unlocked){if(state.coins>=5e7){state.w2Unlocked=true;showToast("🪐 World 2 Unlocked!")}else{showToast("🔒 Need 50M Coins to unlock World 2!");return}}state.world=w;document.getElementById("scene").className=w===1?"world-1":"world-2";sfx.world();render()}
-Use code with caution.
-function triggerRebirth(){if(!state.w2Unlocked||state.rebirths>=1)return;state.rebirths=1;state.world=1;state.coins=0;state.spaceCoins=0;state.clickLevel=1;state.clickCost=15;state.w1.forEach(function(u,i){u.count=0;u.cost=DEFAULT_STATE.w1[i].cost});state.w2.forEach(function(u,i){u.count=0;u.cost=DEFAULT_STATE.w2[i].cost});document.getElementById("scene").className="world-1";sfx.ach();showToast("✨ Rebirth Complete! Permanent 3x Boost!");checkProgression();render()}
+function triggerRebirth(){if(!state.w2Unlocked||state.rebirths>=1)return;var d=makeDefault();state.rebirths=1;state.world=1;state.coins=0;state.spaceCoins=0;state.clickLevel=1;state.clickCost=15;state.w1=d.w1;state.w2=d.w2;document.getElementById("scene").className="world-1";sfx.ach();showToast("✨ Rebirth Complete! Permanent 3x Boost!");checkProgression();render()}
 function equipSkin(id){var s=getAllSkins().find(function(x){return x.id===id});if(!s||!s.unlocked)return;state.equippedSkin=id;sfx.buy();render()}
 function toggleTheater(){var a=document.getElementById("app");a.classList.toggle("theater");document.getElementById("btn-theater").textContent=a.classList.contains("theater")?"🗗 Compact":"⛶ Expand"}
 function toggleSound(){soundOn=!soundOn;document.getElementById("btn-sound").textContent=soundOn?"🔊 Sound":"🔇 Muted"}
-function hardReset(){if(!confirm("Reset all progress and start over?"))return;localStorage.removeItem("mouse_tycoon_save_v1");state=JSON.parse(JSON.stringify(DEFAULT_STATE));document.getElementById("scene").className="world-1";render()}
-function setTab(t){currentTab=t;["shop","wardrobe","ach"].forEach(function(x){document.getElementById("tab-"+x).classList.toggle("active",x===t)});renderPanel()}
+function hardReset(){if(!confirm("Reset all progress and start over?"))return;localStorage.removeItem("mouse_tycoon_save_v1");state=makeDefault();document.getElementById("scene").className="world-1";render()}
+function setTab(t){currentTab=t;new Array("shop","wardrobe","ach").forEach(function(x){document.getElementById("tab-"+x).classList.toggle("active",x===t)});renderPanel()}
 var toastTimer=null;function showToast(m){var el=document.getElementById("toast");el.textContent=m;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("show")},2600)}
 function checkProgression(){if(!state.w2Unlocked&&state.coins>=5e7){state.w2Unlocked=true;showToast("🪐 World 2 Unlocked!")}ACHIEVEMENTS.forEach(function(a){if(!state.achievements[a.id]&&a.check(state)){state.achievements[a.id]=true;sfx.ach();showToast("🏆 "+a.name+" — Unlocked "+a.skinName+"!")}})}
-function render(){var isW1=state.world===1,bal=isW1?state.coins:state.spaceCoins;document.getElementById("currency-name").textContent=isW1?"Coins":"Space Coins";document.getElementById("currency-val").textContent=fmt(bal);document.getElementById("cps-val").textContent=fmt(getCPS(state.world));document.getElementById("cpc-val").textContent=fmt(getClickPower());document.getElementById("rebirth-badge").textContent="Rebirths: "+state.rebirths+" / 1 ("+getMultiplier()+"x Boost)";var b1=document.getElementById("btn-w1"),b2=document.getElementById("btn-w2");b1.classList.toggle("active",isW1);b2.classList.toggle("active",!isW1);b2.classList.toggle("locked",!state.w2Unlocked&&state.coins<5e7);b2.textContent=state.w2Unlocked?"🪐 World 2":"🪐 World 2 (50M)";var wf=state.w1.find(function(u){return u.id==="waterfall"}).count;document.getElementById("waterfall-stream").classList.toggle("active",wf>0);document.getElementById("waterfall-mist").classList.toggle("active",wf>0);var skins=getAllSkins(),act=skins.find(function(s){return s.id===state.equippedSkin})||skins[0];document.getElementById("mouse-emoji").textContent=act.emoji;document.getElementById("mouse-skin-tag").textContent=act.name;var cb=document.getElementById("btn-click-upg");cb.textContent="Upgrade Click (Lv."+state.clickLevel+") — Cost: "+fmt(state.clickCost);cb.disabled=bal<state.clickCost;document.getElementById("btn-rebirth").style.display=(state.w2Unlocked&&state.rebirths<1)?"inline-block":"none";document.getElementById("skin-count").textContent=skins.filter(function(s){return s.unlocked}).length;document.getElementById("ach-count").textContent=Object.keys(state.achievements).length;renderPanel()}
+function render(){var isW1=state.world===1,bal=isW1?state.coins:state.spaceCoins;document.getElementById("currency-name").textContent=isW1?"Coins":"Space Coins";document.getElementById("currency-val").textContent=fmt(bal);document.getElementById("cps-val").textContent=fmt(getCPS(state.world));document.getElementById("cpc-val").textContent=fmt(getClickPower());document.getElementById("rebirth-badge").textContent="Rebirths: "+state.rebirths+" / 1 ("+getMultiplier()+"x Boost)";var b1=document.getElementById("btn-w1"),b2=document.getElementById("btn-w2");b1.classList.toggle("active",isW1);b2.classList.toggle("active",!isW1);b2.classList.toggle("locked",!state.w2Unlocked&&state.coins<5e7);b2.textContent=state.w2Unlocked?"🪐 World 2":"🪐 World 2 (50M)";var wf=state.w1.find(function(u){return u.id==="waterfall"}).count;document.getElementById("waterfall-stream").classList.toggle("active",wf>0);document.getElementById("waterfall-mist").classList.toggle("active",wf>0);var skins=getAllSkins(),act=skins.find(function(s){return s.id===state.equippedSkin})||skins.at(0);document.getElementById("mouse-emoji").textContent=act.emoji;document.getElementById("mouse-skin-tag").textContent=act.name;var cb=document.getElementById("btn-click-upg");cb.textContent="Upgrade Click (Lv."+state.clickLevel+") — Cost: "+fmt(state.clickCost);cb.disabled=bal<state.clickCost;document.getElementById("btn-rebirth").style.display=(state.w2Unlocked&&state.rebirths<1)?"inline-block":"none";document.getElementById("skin-count").textContent=skins.filter(function(s){return s.unlocked}).length;document.getElementById("ach-count").textContent=Object.keys(state.achievements).length;renderPanel()}
 function renderPanel(){var p=document.getElementById("panel-content"),isW1=state.world===1,bal=isW1?state.coins:state.spaceCoins;if(currentTab==="shop"){p.innerHTML=(isW1?state.w1:state.w2).map(function(u,i){return ''+u.icon+''+u.name+' x'+u.count+'+'+fmt(u.income*getMultiplier())+'/sec each<button type="button" class="buy-btn" '+(bal<u.cost?"disabled":"")+' onclick="buyProducer('+i+')">'+fmt(u.cost)+''}).join("")}else if(currentTab==="wardrobe"){p.innerHTML=''+getAllSkins().map(function(s){return '<div class="skin-card '+(s.id===state.equippedSkin?"equipped":"")+' '+(s.unlocked?"":"locked")+'" onclick="equipSkin(''+s.id+'')">'+(s.unlocked?s.emoji:"🔒")+''+s.name+''+(s.unlocked?(s.id===state.equippedSkin?"Equipped":"Tap to Equip"):s.req)+''}).join("")+''}else{p.innerHTML=ACHIEVEMENTS.map(function(a){var d=!!state.achievements[a.id];return ''+(d?a.emoji:"🔒")+''+a.name+''+a.desc+' • Unlocks '+a.skinName+'<div style="font-weight:800;font-size:.8rem;color:'+(d?"#4ade80":"var(--muted)")+'">'+(d?"UNLOCKED":"LOCKED")+''}).join("")}}
 (function(){var l=document.getElementById("space-layer");for(var i=0;i<45;i++){var s=document.createElement("div");s.className="star";var z=(Math.random()*2.5+1)+"px";s.style.width=z;s.style.height=z;s.style.left=Math.random()*100+"%";s.style.top=Math.random()*100+"%";s.style.animationDelay=(Math.random()*2.5)+"s";l.appendChild(s)}})();
 document.getElementById("scene").className=state.world===1?"world-1":"world-2";
 setInterval(function(){var g1=getCPS(1)/10,g2=getCPS(2)/10;if(g1>0){state.coins+=g1;state.lifetimeCoins+=g1}if(g2>0)state.spaceCoins+=g2;checkProgression();render()},100);
 setInterval(saveState,3e3);
 render();
-
-  
