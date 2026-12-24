@@ -68,11 +68,77 @@ function toggleSound(){soundOn=!soundOn;document.getElementById("btn-sound").tex
 function hardReset(){if(!confirm("Reset all progress and start over?"))return;localStorage.removeItem("mouse_tycoon_save_v1");state=makeDefault();document.getElementById("scene").className="world-1";render()}
 function setTab(t){currentTab=t;new Array("shop","wardrobe","ach").forEach(function(x){document.getElementById("tab-"+x).classList.toggle("active",x===t)});renderPanel()}
 var toastTimer=null;function showToast(m){var el=document.getElementById("toast");el.textContent=m;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("show")},2600)}
-function checkProgression(){if(!state.w2Unlocked&&state.coins>=5e7){state.w2Unlocked=true;showToast("🪐 World 2 Unlocked!")}ACHIEVEMENTS.forEach(function(a){if(!state.achievements[a.id]&&a.check(state)){state.achievements[a.id]=true;sfx.ach();showToast("🏆 "+a.name+" — Unlocked "+a.skinName+"!")}})}
-function render(){var isW1=state.world===1,bal=isW1?state.coins:state.spaceCoins;document.getElementById("currency-name").textContent=isW1?"Coins":"Space Coins";document.getElementById("currency-val").textContent=fmt(bal);document.getElementById("cps-val").textContent=fmt(getCPS(state.world));document.getElementById("cpc-val").textContent=fmt(getClickPower());document.getElementById("rebirth-badge").textContent="Rebirths: "+state.rebirths+" / 1 ("+getMultiplier()+"x Boost)";var b1=document.getElementById("btn-w1"),b2=document.getElementById("btn-w2");b1.classList.toggle("active",isW1);b2.classList.toggle("active",!isW1);b2.classList.toggle("locked",!state.w2Unlocked&&state.coins<5e7);b2.textContent=state.w2Unlocked?"🪐 World 2":"🪐 World 2 (50M)";var wf=state.w1.find(function(u){return u.id==="waterfall"}).count;document.getElementById("waterfall-stream").classList.toggle("active",wf>0);document.getElementById("waterfall-mist").classList.toggle("active",wf>0);var skins=getAllSkins(),act=skins.find(function(s){return s.id===state.equippedSkin})||skins.at(0);document.getElementById("mouse-emoji").textContent=act.emoji;document.getElementById("mouse-skin-tag").textContent=act.name;var cb=document.getElementById("btn-click-upg");cb.textContent="Upgrade Click (Lv."+state.clickLevel+") — Cost: "+fmt(state.clickCost);cb.disabled=bal<state.clickCost;document.getElementById("btn-rebirth").style.display=(state.w2Unlocked&&state.rebirths<1)?"inline-block":"none";document.getElementById("skin-count").textContent=skins.filter(function(s){return s.unlocked}).length;document.getElementById("ach-count").textContent=Object.keys(state.achievements).length;renderPanel()}
-function renderPanel(){var p=document.getElementById("panel-content"),isW1=state.world===1,bal=isW1?state.coins:state.spaceCoins;if(currentTab==="shop"){p.innerHTML=(isW1?state.w1:state.w2).map(function(u,i){return ''+u.icon+''+u.name+' x'+u.count+'+'+fmt(u.income*getMultiplier())+'/sec each<button type="button" class="buy-btn" '+(bal<u.cost?"disabled":"")+' onclick="buyProducer('+i+')">'+fmt(u.cost)+''}).join("")}else if(currentTab==="wardrobe"){p.innerHTML=''+getAllSkins().map(function(s){return '<div class="skin-card '+(s.id===state.equippedSkin?"equipped":"")+' '+(s.unlocked?"":"locked")+'" onclick="equipSkin(''+s.id+'')">'+(s.unlocked?s.emoji:"🔒")+''+s.name+''+(s.unlocked?(s.id===state.equippedSkin?"Equipped":"Tap to Equip"):s.req)+''}).join("")+''}else{p.innerHTML=ACHIEVEMENTS.map(function(a){var d=!!state.achievements[a.id];return ''+(d?a.emoji:"🔒")+''+a.name+''+a.desc+' • Unlocks '+a.skinName+'<div style="font-weight:800;font-size:.8rem;color:'+(d?"#4ade80":"var(--muted)")+'">'+(d?"UNLOCKED":"LOCKED")+''}).join("")}}
+function checkProgression(){if(!state.w2Unlocked&&state.coins>=5e7){state.w2Unlocked=true;showToast("🪐 World 2 Unlocked!")}ACHIEVEMENTS.forEach(function(a){if(!state.achievements.hasOwnProperty(a.id)&&a.check(state)){state.achievements[a.id]=true;sfx.ach();showToast("🏆 "+a.name+" — Unlocked "+a.skinName+"!")}})}
+function render(){
+  var isW1=state.world===1,bal=isW1?state.coins:state.spaceCoins;
+  document.getElementById("currency-name").textContent=isW1?"Coins":"Space Coins";
+  document.getElementById("currency-val").textContent=fmt(bal);
+  document.getElementById("cps-val").textContent=fmt(getCPS(state.world));
+  document.getElementById("cpc-val").textContent=fmt(getClickPower());
+Use code with caution.
+document.getElementById("rebirth-badge").textContent="Rebirths: "+state.rebirths+" / 1 ("+getMultiplier()+"x Boost)";
+var b1=document.getElementById("btn-w1"),b2=document.getElementById("btn-w2");
+b1.classList.toggle("active",isW1);b2.classList.toggle("active",!isW1);
+b2.classList.toggle("locked",!state.w2Unlocked&&state.coins<5e7);
+b2.textContent=state.w2Unlocked?"🪐 World 2":"🪐 World 2 (50M)";
+var wf=state.w1.find(function(u){return u.id==="waterfall"}).count;
+document.getElementById("waterfall-stream").classList.toggle("active",wf>0);
+document.getElementById("waterfall-mist").classList.toggle("active",wf>0);
+var skins=getAllSkins(),act=skins.find(function(s){return s.id===state.equippedSkin})||skins.at(0);
+document.getElementById("mouse-emoji").textContent=act.emoji;
+document.getElementById("mouse-skin-tag").textContent=act.name;
+var cb=document.getElementById("btn-click-upg");
+cb.textContent="Upgrade Click (Lv."+state.clickLevel+") — Cost: "+fmt(state.clickCost);
+cb.disabled=bal<state.clickCost;
+document.getElementById("btn-rebirth").style.display=(state.w2Unlocked&&state.rebirths<1)?"inline-block":"none";
+document.getElementById("skin-count").textContent=skins.filter(function(s){return s.unlocked}).length;
+document.getElementById("ach-count").textContent=Object.keys(state.achievements).length;
+renderPanel();
+}
+function el(tag,cls,txt){var d=document.createElement(tag);if(cls)d.className=cls;if(txt!==undefined)d.textContent=txt;return d}
+function renderPanel(){
+var p=document.getElementById("panel-content");
+p.innerHTML="";
+var isW1=state.world===1,bal=isW1?state.coins:state.spaceCoins;
+if(currentTab==="shop"){
+(isW1?state.w1:state.w2).forEach(function(u,i){
+var row=el("div","item-row"),info=el("div","item-info"),icon=el("div","item-icon",u.icon),wrap=el("div");
+var nm=el("div","item-name",u.name+" x"+u.count);
+var sub=el("div","item-sub","+"+fmt(u.income*getMultiplier())+"/sec each");
+wrap.appendChild(nm);wrap.appendChild(sub);info.appendChild(icon);info.appendChild(wrap);
+var btn=el("button","buy-btn",fmt(u.cost));btn.type="button";btn.disabled=bal<u.cost;
+btn.onclick=function(){buyProducer(i)};
+row.appendChild(info);row.appendChild(btn);p.appendChild(row);
+});
+}else if(currentTab==="wardrobe"){
+var grid=el("div","wardrobe-grid");
+getAllSkins().forEach(function(s){
+var card=el("div","skin-card"+(s.id===state.equippedSkin?" equipped":"")+(s.unlocked?"":" locked"));
+var ic=el("div","",s.unlocked?s.emoji:"🔒");ic.style.fontSize="34px";
+var nm=el("div","",s.name);nm.style.fontWeight="700";nm.style.fontSize=".84rem";nm.style.marginTop="4px";
+var rq=el("div","",s.unlocked?(s.id===state.equippedSkin?"Equipped":"Tap to Equip"):s.req);rq.style.fontSize=".72rem";rq.style.color="var(--muted)";
+card.appendChild(ic);card.appendChild(nm);card.appendChild(rq);
+card.onclick=function(){equipSkin(s.id)};
+grid.appendChild(card);
+});
+p.appendChild(grid);
+}else{
+ACHIEVEMENTS.forEach(function(a){
+var d=!!state.achievements.hasOwnProperty(a.id)&&state.achievements[a.id];
+var row=el("div","item-row");row.style.opacity=d?"1":".55";
+var info=el("div","item-info"),icon=el("div","item-icon",d?a.emoji:"🔒"),wrap=el("div");
+var nm=el("div","item-name",a.name);
+var sub=el("div","item-sub",a.desc+" • Unlocks "+a.skinName);
+wrap.appendChild(nm);wrap.appendChild(sub);info.appendChild(icon);info.appendChild(wrap);
+var st=el("div","",d?"UNLOCKED":"LOCKED");st.style.fontWeight="800";st.style.fontSize=".8rem";st.style.color=d?"#4ade80":"var(--muted)";
+row.appendChild(info);row.appendChild(st);p.appendChild(row);
+});
+}
+}
 (function(){var l=document.getElementById("space-layer");for(var i=0;i<45;i++){var s=document.createElement("div");s.className="star";var z=(Math.random()*2.5+1)+"px";s.style.width=z;s.style.height=z;s.style.left=Math.random()*100+"%";s.style.top=Math.random()*100+"%";s.style.animationDelay=(Math.random()*2.5)+"s";l.appendChild(s)}})();
 document.getElementById("scene").className=state.world===1?"world-1":"world-2";
 setInterval(function(){var g1=getCPS(1)/10,g2=getCPS(2)/10;if(g1>0){state.coins+=g1;state.lifetimeCoins+=g1}if(g2>0)state.spaceCoins+=g2;checkProgression();render()},100);
 setInterval(saveState,3e3);
 render();
+
+
