@@ -140,5 +140,8 @@ document.getElementById("scene").className=state.world===1?"world-1":"world-2";
 setInterval(function(){var g1=getCPS(1)/10,g2=getCPS(2)/10;if(g1>0){state.coins+=g1;state.lifetimeCoins+=g1}if(g2>0)state.spaceCoins+=g2;checkProgression();render()},100);
 setInterval(saveState,3e3);
 render();
+</script>
+</body>
+</html>
 
 
