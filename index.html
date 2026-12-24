@@ -6,7 +6,7 @@
 <title>Mouse Tycoon: Forest & Space</title>
 <style>
   :root {
-    --card-bg: rgba(15, 23, 42, 0.82);
+    --card-bg: rgba(15, 23, 42, 0.84);
     --card-border: rgba(255, 255, 255, 0.16);
     --accent: #fbbf24;
     --accent-2: #38bdf8;
@@ -68,6 +68,7 @@
     border-right: 44px solid transparent;
     border-bottom: 66px solid #ffffff;
   }
+
   /* Animated Waterfall on Left Mountain */
   #waterfall-stream {
     position: absolute; bottom: 24%; left: calc(10% + 122px);
@@ -147,7 +148,7 @@
   /* Layout Container */
   #app {
     position: relative; z-index: 1;
-    max-width: 720px; margin: 0 auto; padding: 14px 14px 48px;
+    max-width: 720px; margin: 0 auto; padding: 14px 14px 56px;
     transition: max-width 0.3s ease;
   }
   #app.theater { max-width: 1120px; }
@@ -312,6 +313,7 @@ function playTone(freq, type, dur, vol = 0.08) {
 if (!soundOn) return;
 try {
 if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+if (audioCtx.state === "suspended") audioCtx.resume();
 const osc = audioCtx.createOscillator();
 const gain = audioCtx.createGain();
 osc.type = type;
@@ -471,7 +473,7 @@ else state.spaceCoins -= item.cost;
 item.count++;
 state.totalUpgrades++;
 if (item.randomStep) {
-const step = Math.floor(Math.random() * 1001) + 2000; // +2000 to +3000 random
+const step = Math.floor(Math.random() * 1001) + 2000;
 item.cost += step;
 } else {
 item.cost = Math.floor(item.cost * 1.18);
@@ -577,22 +579,18 @@ btnW1.classList.toggle("active", isW1);
 btnW2.classList.toggle("active", !isW1);
 btnW2.classList.toggle("locked", !state.w2Unlocked && state.coins < 50000000);
 btnW2.textContent = state.w2Unlocked ? "🪐 World 2" : "🪐 World 2 (50M)";
-// Mountain Waterfall visibility
 const wfCount = state.w1.find(u => u.id === "waterfall").count;
 document.getElementById("waterfall-stream").classList.toggle("active", wfCount > 0);
 document.getElementById("waterfall-mist").classList.toggle("active", wfCount > 0);
-// Equipped mouse appearance
 const skins = getAllSkins();
 const activeSkin = skins.find(s => s.id === state.equippedSkin) || skins[0];
 document.getElementById("mouse-emoji").textContent = activeSkin.emoji;
 document.getElementById("mouse-skin-tag").textContent = activeSkin.name;
-// Click upgrade & Rebirth button
 const clkBtn = document.getElementById("btn-click-upg");
 clkBtn.textContent = Upgrade Click (Lv.${state.clickLevel}) — Cost: ${fmt(state.clickCost)};
 clkBtn.disabled = bal < state.clickCost;
 const rbBtn = document.getElementById("btn-rebirth");
 rbBtn.style.display = (state.w2Unlocked && state.rebirths < 1) ? "inline-block" : "none";
-// Counters
 document.getElementById("skin-count").textContent = skins.filter(s => s.unlocked).length;
 document.getElementById("ach-count").textContent = Object.keys(state.achievements).length;
 renderPanel();
@@ -628,6 +626,7 @@ s.style.animationDelay = (Math.random() * 2.5) + "s";
 layer.appendChild(s);
 }
 })();
+document.getElementById("scene").className = state.world === 1 ? "world-1" : "world-2";
 setInterval(() => {
 const w1Gain = getCPS(1) / 10;
 const w2Gain = getCPS(2) / 10;
@@ -638,3 +637,5 @@ render();
 }, 100);
 setInterval(saveState, 3000);
 render();
+
+
